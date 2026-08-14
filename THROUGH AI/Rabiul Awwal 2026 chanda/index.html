@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nadkari</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        // Core palette requested
+                        themeDarkBg: '#1A1A1A',
+                        themeLightBg: '#F9FAFB',
+                        themeDarkText: '#F0F0F0',
+                        themeLightText: '#111827',
+                        themeAccent1: '#004D61',
+                        themeAccent2: '#822659',
+                        themeCta: '#3E5641',
+                        themeCtaHover: '#4b684f',
+                        themeDarkCard: '#242424',
+                        themeLightCard: '#FFFFFF',
+                        themeDarkBorder: '#333333',
+                        themeLightBorder: '#E5E7EB',
+                        
+                        // Section specific soft colors
+                        softGreenDark: 'rgba(62, 86, 65, 0.15)',
+                        softGreenLight: 'rgba(62, 86, 65, 0.05)',
+                        borderGreen: '#3E5641',
+                        softRedDark: 'rgba(130, 38, 89, 0.15)',
+                        softRedLight: 'rgba(130, 38, 89, 0.05)',
+                        borderRed: '#822659',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        :root {
+            /* Base Theme Variables for custom CSS parts */
+            --bg-color: #F9FAFB;
+            --text-color: #111827;
+            --text-muted: #4B5563;
+            --card-bg: #FFFFFF;
+            --border-color: #E5E7EB;
+            --soft-green: rgba(62, 86, 65, 0.05);
+            --soft-red: rgba(228, 23, 23, 0.05);
+            color-scheme: light;
+        }
+
+        .dark {
+            --bg-color: #1A1A1A;
+            --text-color: #F0F0F0;
+            --text-muted: #9CA3AF;
+            --card-bg: #242424;
+            --border-color: #333333;
+            --soft-green: rgba(30, 68, 35, 0.267);
+            --soft-red: rgba(221, 41, 28, 0.041);
+            color-scheme: dark;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        /* Smooth card styling */
+        .glass-card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.3s ease, border-color 0.3s ease;
+        }
+
+        .glass-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Lists */
+        .list-item {
+            border-bottom: 1px solid var(--border-color);
+        }
+        .list-item:last-child {
+            border-bottom: none;
+        }
+
+        /* Loading Skeleton Animation */
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: .5; }
+        }
+        .animate-pulse-custom {
+            animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        .skeleton-box {
+            background-color: var(--border-color);
+            border-radius: 0.375rem;
+        }
+
+        /* Input specific theming */
+        .search-input {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            border: 1px solid var(--border-color);
+        }
+        .search-input:focus {
+            outline: none;
+            border-color: #004D61;
+            box-shadow: 0 0 0 2px rgba(0, 77, 97, 0.2);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-themeAccent1 selection:text-white">
+
+    <header class="sticky top-0 z-50 backdrop-blur-md bg-opacity-80 border-b transition-colors duration-300" style="background-color: var(--card-bg); border-color: var(--border-color);">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <img src="logo.jpg" alt="Nadkari Logo" onerror="this.style.display='none'" class="h-10 w-10 object-cover rounded-full shadow-sm bg-themeAccent1">
+                <div>
+                    <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-themeAccent1 dark:text-[#38bdf8] flex items-center gap-2">
+                        Nadkari
+                    </h1>
+                    <p class="text-xs sm:text-sm font-medium opacity-80" style="color: var(--text-muted);">Rabiul Awwal Chanda 2026</p>
+                </div>
+            </div>
+            
+            <div class="flex items-center gap-4">
+                <span id="sync-status" class="text-[10px] sm:text-xs font-medium hidden sm:flex items-center gap-1" style="color: var(--text-muted);">
+                    <svg class="w-3 h-3 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+                    Syncing...
+                </span>
+                <button id="theme-toggle" class="p-2 rounded-full focus:outline-none transition-colors" style="background-color: var(--bg-color); border: 1px solid var(--border-color);" aria-label="Toggle Dark Mode">
+                    <!-- Sun Icon -->
+                    <svg id="theme-toggle-light-icon" class="hidden w-5 h-5 text-yellow-500" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z" clip-rule="evenodd"></path></svg>
+                    <!-- Moon Icon -->
+                    <svg id="theme-toggle-dark-icon" class="hidden w-5 h-5 text-gray-400" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path></svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-grow w-full max-w-4xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6 sm:space-y-8">
+        
+        <!-- Error State UI -->
+        <div id="error-state" class="hidden glass-card p-4 sm:p-6 rounded-2xl border-l-4 border-l-themeAccent2 flex flex-col items-center text-center space-y-3">
+            <svg class="w-10 h-10 text-themeAccent2 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+            <h3 class="text-lg font-semibold">Data load nahi ho saka.</h3>
+            <p class="text-sm" style="color: var(--text-muted);">Internet connection check karein aur wapas koshish karein.</p>
+            <button id="retry-btn" class="mt-4 px-6 py-2 bg-themeCta hover:bg-themeCtaHover text-white rounded-lg text-sm font-medium transition-colors shadow-sm">
+                Retry
+            </button>
+        </div>
+
+        <div id="loading-skeleton" class="space-y-6 sm:space-y-8 w-full animate-pulse-custom">
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
+                <div class="h-24 skeleton-box rounded-2xl"></div>
+                <div class="h-24 skeleton-box rounded-2xl"></div>
+                <div class="h-24 skeleton-box rounded-2xl"></div>
+                <div class="h-24 skeleton-box rounded-2xl"></div>
+            </div>
+            <div class="h-64 skeleton-box rounded-2xl"></div>
+            <div class="h-64 skeleton-box rounded-2xl"></div>
+        </div>
+
+        <!-- Data Content (Hidden until loaded) -->
+        <div id="data-content" class="hidden space-y-6 sm:space-y-8">
+            
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
+                <!-- Total Card -->
+                <div class="glass-card rounded-2xl p-4 sm:p-5 flex flex-col justify-center">
+                    <p class="text-xs sm:text-sm font-medium mb-1" style="color: var(--text-muted);">Total Chanda</p>
+                    <h2 id="total-amount" class="text-xl sm:text-2xl font-bold text-themeAccent1 dark:text-[#38bdf8]">₹0</h2>
+                </div>
+                <!-- Paid Card -->
+                <div class="glass-card rounded-2xl p-4 sm:p-5 flex flex-col justify-center">
+                    <p class="text-xs sm:text-sm font-medium mb-1" style="color: var(--text-muted);">Itna Log Ka Paid</p>
+                    <h2 id="paid-count" class="text-xl sm:text-2xl font-bold text-themeCta dark:text-[#86efac]">0</h2>
+                </div>
+                <!-- Unpaid Card -->
+                <div class="glass-card rounded-2xl p-4 sm:p-5 flex flex-col justify-center">
+                    <p class="text-xs sm:text-sm font-medium mb-1" style="color: var(--text-muted);">Itna Log ka Baki</p>
+                    <h2 id="unpaid-count" class="text-xl sm:text-2xl font-bold text-themeAccent2 dark:text-[#fca5a5]">0</h2>
+                </div>
+                <!-- Last Paid Date -->
+                <div class="glass-card rounded-2xl p-4 sm:p-5 flex flex-col justify-center">
+                    <p class="text-xs sm:text-sm font-medium mb-1" style="color: var(--text-muted);">Last Date</p>
+                   
+                    <h2 id="last-date" class="text-sm sm:text-base font-bold truncate mt-1">17 Aug 2026</h2>
+                     <p class="text-xs sm:text-sm font-medium mb-1" style="color: var(--text-muted);">Isse Pehle tak Paid kar de.</p>
+                </div>
+            </div>
+
+            <div class="flex flex-row gap-2 sm:gap-4 p-1.5 rounded-2xl bg-black/5 dark:bg-white/5 border" style="border-color: var(--border-color);">
+                <button id="tab-paid" class="flex-1 py-2.5 sm:py-3 px-4 rounded-xl font-bold transition-all duration-300 bg-themeCta text-white shadow-sm flex justify-center items-center gap-2 text-sm sm:text-base">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    Paid List
+                </button>
+                <button id="tab-unpaid" class="flex-1 py-2.5 sm:py-3 px-4 rounded-xl font-bold transition-all duration-300 text-themeAccent2 hover:bg-black/5 dark:hover:bg-white/5 flex justify-center items-center gap-2 text-sm sm:text-base opacity-80 hover:opacity-100">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    Baki List
+                </button>
+            </div>
+
+            <section id="list-container" class="rounded-2xl overflow-hidden glass-card transition-colors duration-500 ease-in-out" style="background-color: var(--soft-green); border-color: var(--border-color);">
+                
+                <!-- Paid Content (Visible by Default) -->
+                <div id="content-paid" class="block">
+                    <div class="p-4 sm:p-5 border-b flex justify-between items-center" style="border-color: var(--border-color);">
+                        <h3 class="text-lg font-bold flex items-center gap-2">
+                            Paid Chanda
+                        </h3>
+                        <span class="text-xs font-medium px-2 py-1 rounded-full bg-themeCta text-white bg-opacity-90">Mukammal</span>
+                    </div>
+                    
+                    <div class="p-0">
+                        <ul id="paid-list" class="max-h-[400px] overflow-y-auto divide-y" style="border-color: var(--border-color);">
+                            <!-- Dynamic Paid Items will go here -->
+                        </ul>
+                        <div id="paid-empty" class="hidden p-8 text-center text-sm" style="color: var(--text-muted);">
+                            Abhi koi paid record nahi hai.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Unpaid Content (Hidden by Default) -->
+                <div id="content-unpaid" class="hidden">
+                    <div class="p-4 sm:p-5 border-b" style="border-color: var(--border-color);">
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 class="text-lg font-bold flex items-center gap-2 text-themeAccent2">
+                                Unpaid Chanda
+                            </h3>
+                            <span class="text-xs font-medium px-2 py-1 rounded-full bg-themeAccent2 text-white bg-opacity-90">Baki</span>
+                        </div>
+                        
+                        <!-- Search Input -->
+                        <div class="relative">
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <svg class="h-4 w-4 opacity-50 text-themeAccent2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                            </div>
+                            <input type="text" id="searchInput" placeholder="Naam se search karein..." 
+                                class="search-input w-full pl-10 pr-3 py-2.5 rounded-xl text-sm transition-shadow focus:border-themeAccent2 focus:shadow-[0_0_0_2px_rgba(130,38,89,0.2)]">
+                        </div>
+                    </div>
+                    
+                    <div class="p-0">
+                        <ul id="unpaid-list" class="max-h-[400px] overflow-y-auto divide-y" style="border-color: var(--border-color);">
+                            <!-- Dynamic Unpaid Items will go here -->
+                        </ul>
+                        <div id="unpaid-empty" class="hidden p-8 text-center text-sm" style="color: var(--text-muted);">
+                            Sabhi log paid hain. Masha Allah!
+                        </div>
+                        <div id="search-empty" class="hidden p-8 text-center text-sm" style="color: var(--text-muted);">
+                            Koi matching record nahi mila.
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+    </main>
+
+    <footer class="mt-auto border-t py-6 text-center transition-colors duration-300" style="border-color: var(--border-color); background-color: var(--card-bg);">
+        <p class="text-xs sm:text-sm font-medium opacity-70" style="color: var(--text-muted);">
+            &copy; 2026 Nadkari | Rabiul Awwal Chanda
+        </p>
+        <p class="text-[10px] mt-1 opacity-50" style="color: var(--text-muted);" id="last-sync-text">Live Dashboard</p>
+    </footer>
+
+    <script>
+        // ==========================================
+        // 1. CONFIGURATION
+        // ==========================================
+        // REPLACE THIS URL WITH YOUR DEPLOYED GOOGLE APPS SCRIPT WEB APP URL
+        const API_URL = "https://script.google.com/macros/s/AKfycbweuWTJ8ZeQshAsiEEWUgDwyBn1k27SkctU5-IeJali5sclvLUcgU8Jt270yewMX5YrQw/exec"; 
+        
+        // Refresh interval (30 seconds)
+        const REFRESH_RATE = 60000;
+
+        // ==========================================
+        // 2. STATE MANAGEMENT
+        // ==========================================
+        let rawUnpaidData = [];
+        let isInitialLoad = true;
+        let refreshTimer = null;
+
+        // DOM Elements
+        const ui = {
+            loading: document.getElementById('loading-skeleton'),
+            content: document.getElementById('data-content'),
+            error: document.getElementById('error-state'),
+            retryBtn: document.getElementById('retry-btn'),
+            syncStatus: document.getElementById('sync-status'),
+            lastSyncText: document.getElementById('last-sync-text'),
+            
+            totalAmount: document.getElementById('total-amount'),
+            paidCount: document.getElementById('paid-count'),
+            unpaidCount: document.getElementById('unpaid-count'),
+            lastDate: document.getElementById('last-date'),
+            
+            paidList: document.getElementById('paid-list'),
+            paidEmpty: document.getElementById('paid-empty'),
+            
+            unpaidList: document.getElementById('unpaid-list'),
+            unpaidEmpty: document.getElementById('unpaid-empty'),
+            searchEmpty: document.getElementById('search-empty'),
+            searchInput: document.getElementById('searchInput'),
+
+            tabPaid: document.getElementById('tab-paid'),
+            tabUnpaid: document.getElementById('tab-unpaid'),
+            contentPaid: document.getElementById('content-paid'),
+            contentUnpaid: document.getElementById('content-unpaid'),
+            listContainer: document.getElementById('list-container')
+        };
+
+        // ==========================================
+        // 3. UTILITIES
+        // ==========================================
+        const formatINR = (amount) => {
+            return new Intl.NumberFormat('en-IN', {
+                style: 'currency',
+                currency: 'INR',
+                maximumFractionDigits: 0
+            }).format(amount);
+        };
+
+        const formatTime = (date) => {
+            return date.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
+        };
+
+        // ==========================================
+        // 4. API FETCHING
+        // ==========================================
+        const fetchData = async () => {
+            if (isInitialLoad) {
+                ui.error.classList.add('hidden');
+                ui.loading.classList.remove('hidden');
+                ui.content.classList.add('hidden');
+            } else {
+                // Show syncing indicator
+                ui.syncStatus.innerHTML = `<svg class="w-3 h-3 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg> Syncing...`;
+                ui.syncStatus.classList.remove('hidden');
+            }
+
+            try {
+                // To avoid CORS caching issues occasionally seen on GitHub Pages with GAS, append a timestamp
+                const response = await fetch(`${API_URL}?t=${new Date().getTime()}`, {
+                    method: 'GET',
+                    mode: 'cors'
+                });
+                
+                if (!response.ok) throw new Error("Network response was not ok");
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    renderData(data);
+                    
+                    // Update sync times
+                    const now = new Date();
+                    ui.lastSyncText.textContent = `Last synced: ${formatTime(now)}`;
+                    ui.syncStatus.innerHTML = `<svg class="w-3 h-3 text-themeCta" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg> Updated`;
+                    
+                    setTimeout(() => {
+                        if(!isInitialLoad) ui.syncStatus.classList.add('hidden');
+                    }, 3000);
+
+                    // Show content, hide loaders
+                    if (isInitialLoad) {
+                        ui.loading.classList.add('hidden');
+                        ui.content.classList.remove('hidden');
+                        ui.error.classList.add('hidden');
+                        isInitialLoad = false;
+                    }
+                } else {
+                    throw new Error(data.error || "Unknown API error");
+                }
+            } catch (error) {
+                console.warn("API Fetch Failed (Likely using placeholder URL). Falling back to Mock Data for preview.", error);
+                
+                const mockData = {
+                    success: true,
+                    totalAmount: 125500,
+                    paidCount: 3,
+                    unpaidCount: 4,
+                    lastPaidDate: "14 August 2026",
+                    paid: [
+                        {name: "Mohammad Ali", amount: 50000},
+                        {name: "Ahmed Raza", amount: 25500},
+                        {name: "Zain Ul Abideen", amount: 50000}
+                    ],
+                    unpaid: [
+                        {name: "Mohammad Tariq", mobile: "9876543210"},
+                        {name: "Usman Ghani", mobile: "9123456789"},
+                        {name: "Abdullah Sheikh", mobile: "8765432109"},
+                        {name: "Faizan Karim", mobile: "9988776655"}
+                    ]
+                };
+                
+                renderData(mockData);
+                
+                const now = new Date();
+                ui.lastSyncText.textContent = `Demo Mode (Replace API_URL to go live)`;
+                ui.syncStatus.innerHTML = `<span class="text-yellow-500 flex items-center gap-1" title="Using offline mock data"><svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg> Demo Data</span>`;
+                ui.syncStatus.classList.remove('hidden');
+
+                if (isInitialLoad) {
+                    ui.loading.classList.add('hidden');
+                    ui.content.classList.remove('hidden');
+                    ui.error.classList.add('hidden');
+                    isInitialLoad = false;
+                }
+            }
+        };
+
+        // ==========================================
+        // 5. RENDERING DATA
+        // ==========================================
+        const renderData = (data) => {
+            // Update Dashboard Cards
+            ui.totalAmount.textContent = formatINR(data.totalAmount);
+            ui.paidCount.textContent = data.paidCount;
+            ui.unpaidCount.textContent = data.unpaidCount;
+            ui.lastDate.textContent = data.lastPaidDate || "--";
+
+            // Render Paid List
+            ui.paidList.innerHTML = "";
+            if (data.paid && data.paid.length > 0) {
+                ui.paidEmpty.classList.add('hidden');
+                data.paid.forEach(person => {
+                    const li = document.createElement('li');
+                    li.className = "list-item p-3 sm:p-4 flex justify-between items-center transition-colors hover:bg-black hover:bg-opacity-5";
+                    li.innerHTML = `
+                        <span class="font-semibold text-sm sm:text-base">${escapeHTML(person.name)}</span>
+                        <span class="font-bold text-themeCta text-sm sm:text-base bg-white dark:bg-black dark:bg-opacity-20 px-3 py-1 rounded-full shadow-sm">${formatINR(person.amount)}</span>
+                    `;
+                    ui.paidList.appendChild(li);
+                });
+            } else {
+                ui.paidEmpty.classList.remove('hidden');
+            }
+
+            // Render Unpaid List (Save original data for search)
+            rawUnpaidData = data.unpaid || [];
+            renderUnpaidList(rawUnpaidData);
+        };
+
+        const renderUnpaidList = (unpaidArray) => {
+            ui.unpaidList.innerHTML = "";
+            
+            if (rawUnpaidData.length === 0) {
+                // Absolute zero unpaid overall
+                ui.unpaidEmpty.classList.remove('hidden');
+                ui.searchEmpty.classList.add('hidden');
+                ui.searchInput.disabled = true;
+                return;
+            }
+
+            ui.unpaidEmpty.classList.add('hidden');
+            ui.searchInput.disabled = false;
+
+            if (unpaidArray.length === 0) {
+                // Search yielded no results
+                ui.searchEmpty.classList.remove('hidden');
+            } else {
+                ui.searchEmpty.classList.add('hidden');
+                unpaidArray.forEach(person => {
+                    const li = document.createElement('li');
+                    li.className = "list-item p-3 sm:p-4 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-1 sm:gap-0 transition-colors hover:bg-black hover:bg-opacity-5";
+                    li.innerHTML = `
+                        <span class="font-semibold text-sm sm:text-base">${escapeHTML(person.name)}</span>
+                        <a href="tel:${escapeHTML(person.mobile)}" class="font-mono text-xs sm:text-sm text-themeAccent2 hover:underline flex items-center gap-1">
+                            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path></svg>
+                            ${escapeHTML(person.mobile) || "No Number"}
+                        </a>
+                    `;
+                    ui.unpaidList.appendChild(li);
+                });
+            }
+        };
+
+        // Helper to prevent XSS
+        const escapeHTML = (str) => {
+            if(!str) return "";
+            return str.toString().replace(/[&<>'"]/g, 
+                tag => ({
+                    '&': '&amp;',
+                    '<': '&lt;',
+                    '>': '&gt;',
+                    "'": '&#39;',
+                    '"': '&quot;'
+                }[tag])
+            );
+        };
+
+        // ==========================================
+        // 6. EVENT LISTENERS & SEARCH
+        // ==========================================
+        ui.retryBtn.addEventListener('click', fetchData);
+
+        ui.searchInput.addEventListener('input', (e) => {
+            const query = e.target.value.toLowerCase().trim();
+            if (query === "") {
+                renderUnpaidList(rawUnpaidData);
+            } else {
+                const filtered = rawUnpaidData.filter(person => 
+                    person.name.toLowerCase().includes(query)
+                );
+                renderUnpaidList(filtered);
+            }
+        });
+
+        const switchTab = (tabName) => {
+            if (tabName === 'paid') {
+                // Style paid tab as active
+                ui.tabPaid.className = "flex-1 py-2.5 sm:py-3 px-4 rounded-xl font-bold transition-all duration-300 bg-themeCta text-white shadow-sm flex justify-center items-center gap-2 text-sm sm:text-base";
+                // Style unpaid tab as inactive
+                ui.tabUnpaid.className = "flex-1 py-2.5 sm:py-3 px-4 rounded-xl font-bold transition-all duration-300 text-themeAccent2 hover:bg-black/5 dark:hover:bg-white/5 flex justify-center items-center gap-2 text-sm sm:text-base opacity-80 hover:opacity-100";
+                
+                // Toggle visibility
+                ui.contentPaid.classList.remove('hidden');
+                ui.contentUnpaid.classList.add('hidden');
+                
+                // Switch container background to soft green
+                ui.listContainer.style.backgroundColor = 'var(--soft-green)';
+            } else {
+                // Style unpaid tab as active
+                ui.tabUnpaid.className = "flex-1 py-2.5 sm:py-3 px-4 rounded-xl font-bold transition-all duration-300 bg-themeAccent2 text-white shadow-sm flex justify-center items-center gap-2 text-sm sm:text-base";
+                // Style paid tab as inactive
+                ui.tabPaid.className = "flex-1 py-2.5 sm:py-3 px-4 rounded-xl font-bold transition-all duration-300 text-themeCta hover:bg-black/5 dark:hover:bg-white/5 flex justify-center items-center gap-2 text-sm sm:text-base opacity-80 hover:opacity-100";
+                
+                // Toggle visibility
+                ui.contentUnpaid.classList.remove('hidden');
+                ui.contentPaid.classList.add('hidden');
+                
+                // Switch container background to soft red
+                ui.listContainer.style.backgroundColor = 'var(--soft-red)';
+            }
+        };
+
+        ui.tabPaid.addEventListener('click', () => switchTab('paid'));
+        ui.tabUnpaid.addEventListener('click', () => switchTab('unpaid'));
+
+        // ==========================================
+        // 7. THEME TOGGLE LOGIC
+        // ==========================================
+        const themeToggleBtn = document.getElementById('theme-toggle');
+        const darkIcon = document.getElementById('theme-toggle-dark-icon');
+        const lightIcon = document.getElementById('theme-toggle-light-icon');
+
+        const setTheme = (isDark) => {
+            if (isDark) {
+                document.documentElement.classList.add('dark');
+                darkIcon.classList.add('hidden');
+                lightIcon.classList.remove('hidden');
+                localStorage.setItem('color-theme', 'dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+                lightIcon.classList.add('hidden');
+                darkIcon.classList.remove('hidden');
+                localStorage.setItem('color-theme', 'light');
+            }
+        };
+
+        // Check initial theme preference
+        if (localStorage.getItem('color-theme') === 'dark' || (!('color-theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            setTheme(true);
+        } else {
+            setTheme(false);
+        }
+
+        themeToggleBtn.addEventListener('click', () => {
+            const isDark = document.documentElement.classList.contains('dark');
+            setTheme(!isDark);
+        });
+
+        // ==========================================
+        // 8. INITIALIZATION
+        // ==========================================
+        fetchData();
+        refreshTimer = setInterval(fetchData, REFRESH_RATE);
+
+    </script>
+</body>
+</html>
