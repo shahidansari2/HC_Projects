@@ -16,21 +16,19 @@
                         sans: ['Inter', 'sans-serif'],
                     },
                     colors: {
-                        // Core palette requested
                         themeDarkBg: '#1A1A1A',
                         themeLightBg: '#F9FAFB',
                         themeDarkText: '#F0F0F0',
                         themeLightText: '#111827',
                         themeAccent1: '#004D61',
                         themeAccent2: '#822659',
-                        themeCta: '#3E5641',
+                        themeCta: '#53995d',
                         themeCtaHover: '#4b684f',
                         themeDarkCard: '#242424',
                         themeLightCard: '#FFFFFF',
                         themeDarkBorder: '#333333',
                         themeLightBorder: '#E5E7EB',
                         
-                        // Section specific soft colors
                         softGreenDark: 'rgba(62, 86, 65, 0.15)',
                         softGreenLight: 'rgba(62, 86, 65, 0.05)',
                         borderGreen: '#3E5641',
@@ -45,7 +43,6 @@
 
     <style>
         :root {
-            /* Base Theme Variables for custom CSS parts */
             --bg-color: #F9FAFB;
             --text-color: #111827;
             --text-muted: #4B5563;
@@ -73,7 +70,6 @@
             transition: background-color 0.3s ease, color 0.3s ease;
         }
 
-        /* Smooth card styling */
         .glass-card {
             background-color: var(--card-bg);
             border: 1px solid var(--border-color);
@@ -81,11 +77,9 @@
         }
 
         .glass-card:hover {
-            transform: translateY(-2px);
             box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
         }
 
-        /* Lists */
         .list-item {
             border-bottom: 1px solid var(--border-color);
         }
@@ -93,7 +87,6 @@
             border-bottom: none;
         }
 
-        /* Loading Skeleton Animation */
         @keyframes pulse {
             0%, 100% { opacity: 1; }
             50% { opacity: .5; }
@@ -106,7 +99,6 @@
             border-radius: 0.375rem;
         }
 
-        /* Input specific theming */
         .search-input {
             background-color: var(--bg-color);
             color: var(--text-color);
@@ -117,6 +109,31 @@
             border-color: #004D61;
             box-shadow: 0 0 0 2px rgba(0, 77, 97, 0.2);
         }
+        
+        .autocomplete-dropdown {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-top: none;
+        }
+        .autocomplete-item {
+            border-bottom: 1px solid var(--border-color);
+            cursor: pointer;
+        }
+        .autocomplete-item:hover {
+            background-color: rgba(128, 128, 128, 0.1);
+        }
+        .autocomplete-item:last-child {
+            border-bottom: none;
+        }
+
+        /* Hide scrollbar for top donors row */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
     </style>
 </head>
 <body class="min-h-screen flex flex-col font-sans antialiased selection:bg-themeAccent1 selection:text-white">
@@ -124,7 +141,7 @@
     <header class="sticky top-0 z-50 backdrop-blur-md bg-opacity-80 border-b transition-colors duration-300" style="background-color: var(--card-bg); border-color: var(--border-color);">
         <div class="max-w-4xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between">
             <div class="flex items-center gap-3">
-                <img src="logo.jpg" alt="Nadkari Logo" onerror="this.style.display='none'" class="h-10 w-10 object-cover rounded-full shadow-sm bg-themeAccent1">
+                <img src="logo.jpeg" alt="Nadkari" onerror="this.style.display='none'" class="h-10 w-10 object-cover rounded-full shadow-sm bg-themeAccent1">
                 <div>
                     <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-themeAccent1 dark:text-[#38bdf8] flex items-center gap-2">
                         Nadkari
@@ -138,10 +155,8 @@
                     <svg class="w-3 h-3 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
                     Syncing...
                 </span>
-                <button id="theme-toggle" class="p-2 rounded-full focus:outline-none transition-colors" style="background-color: var(--bg-color); border: 1px solid var(--border-color);" aria-label="Toggle Dark Mode">
-                    <!-- Sun Icon -->
+                <button id="theme-toggle" class="p-2 rounded-full focus:outline-none transition-colors shadow-sm" style="background-color: var(--bg-color); border: 1px solid var(--border-color);" aria-label="Toggle Dark Mode">
                     <svg id="theme-toggle-light-icon" class="hidden w-5 h-5 text-yellow-500" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z" clip-rule="evenodd"></path></svg>
-                    <!-- Moon Icon -->
                     <svg id="theme-toggle-dark-icon" class="hidden w-5 h-5 text-gray-400" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path></svg>
                 </button>
             </div>
@@ -150,7 +165,6 @@
 
     <main class="flex-grow w-full max-w-4xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6 sm:space-y-8">
         
-        <!-- Error State UI -->
         <div id="error-state" class="hidden glass-card p-4 sm:p-6 rounded-2xl border-l-4 border-l-themeAccent2 flex flex-col items-center text-center space-y-3">
             <svg class="w-10 h-10 text-themeAccent2 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
             <h3 class="text-lg font-semibold">Data load nahi ho saka.</h3>
@@ -161,19 +175,31 @@
         </div>
 
         <div id="loading-skeleton" class="space-y-6 sm:space-y-8 w-full animate-pulse-custom">
+            <div class="h-14 skeleton-box rounded-xl"></div>
             <div class="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
                 <div class="h-24 skeleton-box rounded-2xl"></div>
                 <div class="h-24 skeleton-box rounded-2xl"></div>
                 <div class="h-24 skeleton-box rounded-2xl"></div>
                 <div class="h-24 skeleton-box rounded-2xl"></div>
             </div>
-            <div class="h-64 skeleton-box rounded-2xl"></div>
+            <div class="h-12 skeleton-box rounded-xl"></div>
             <div class="h-64 skeleton-box rounded-2xl"></div>
         </div>
 
-        <!-- Data Content (Hidden until loaded) -->
         <div id="data-content" class="hidden space-y-6 sm:space-y-8">
             
+            <!-- Top 3 Highest Donations (Single Row) -->
+            <div id="top-donors-banner" class="hidden">
+                <div class="flex items-center gap-2 mb-3 px-1">
+                    <svg class="w-5 h-5 text-themeCta dark:text-themeAccent1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"></path></svg>
+                    <h3 class="text-sm font-bold uppercase tracking-wider" style="color: var(--text-muted);">Top 3 Highest Chanda </h3>
+                </div>
+                <!-- Flex container with no-scrollbar for single row layout -->
+                <div id="top-donors-list" class="flex flex-row gap-2 sm:gap-3 px-1 overflow-x-auto no-scrollbar pb-1">
+                    <!-- Dynamic Top 3 Items will go here -->
+                </div>
+            </div>
+
             <div class="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
                 <!-- Total Card -->
                 <div class="glass-card rounded-2xl p-4 sm:p-5 flex flex-col justify-center">
@@ -193,9 +219,102 @@
                 <!-- Last Paid Date -->
                 <div class="glass-card rounded-2xl p-4 sm:p-5 flex flex-col justify-center">
                     <p class="text-xs sm:text-sm font-medium mb-1" style="color: var(--text-muted);">Last Date</p>
-                   
-                    <h2 id="last-date" class="text-sm sm:text-base font-bold truncate mt-1">17 Aug 2026</h2>
-                     <p class="text-xs sm:text-sm font-medium mb-1" style="color: var(--text-muted);">Isse Pehle tak Paid kar de.</p>
+                    <h2 id="last-date" class="text-sm sm:text-base font-bold truncate mt-1">--</h2>
+                    <p class="text-xs sm:text-sm font-medium mb-1 mt-1" style="color: var(--text-muted);">Isse Pehle Paid kar de.</p>
+                </div>
+            </div>
+
+            <div class="flex flex-row gap-2 sm:gap-4">
+                <button id="btn-show-qr" class="flex-1 py-2 sm:py-3 px-4 rounded-xl font-semibold transition-all duration-300 border shadow-sm flex justify-center items-center gap-2 text-sm sm:text-base hover:-translate-y-0.5" style="background-color: var(--card-bg); border-color: var(--border-color);">
+                    <svg class="w-5 h-5 text-themeAccent1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm14 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"></path></svg>
+                    QR Code
+                </button>
+                <button id="btn-show-admin" class="flex-1 py-2 sm:py-3 px-4 rounded-xl font-semibold transition-all duration-300 border shadow-sm flex justify-center items-center gap-2 text-sm sm:text-base hover:-translate-y-0.5" style="background-color: var(--card-bg); border-color: var(--border-color);">
+                    <svg class="w-5 h-5 text-themeAccent2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path></svg>
+                    Add Chanda
+                </button>
+            </div>
+
+            <!-- QR Code Section -->
+            <div id="section-qr" class="hidden glass-card rounded-2xl p-6 text-center shadow-sm">
+                <h3 class="text-lg font-bold mb-4 text-themeAccent1">Scan to Pay</h3>
+                <div class="bg-white p-4 rounded-xl inline-block border mb-2 shadow-sm">
+                    <!-- Placeholder for actual QR code image -->
+                    <img src="qr.jpeg" alt="QR Code" class="w-48 h-48 object-cover rounded">
+                </div>
+                <p class="text-sm mt-2" style="color: var(--text-muted);">UPI / Bank Transfer Scan</p>
+                <button id="close-qr" class="mt-4 px-4 py-1.5 text-sm rounded-lg border hover:bg-black/5 dark:hover:bg-white/5 transition-colors" style="border-color: var(--border-color);">Close</button>
+            </div>
+
+            <div id="section-admin" class="hidden glass-card rounded-2xl p-5 sm:p-6 shadow-sm border-t-4 border-t-themeAccent2 transition-all">
+                
+                <!-- Password Authentication Step -->
+                <div id="admin-login-step">
+                    <h3 class="text-lg font-bold mb-2 flex items-center gap-2 text-themeAccent2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
+                        Admin Unlock
+                    </h3>
+                    <p class="text-xs mb-4" style="color: var(--text-muted);">Only authorized admins can add donations. Enter password to proceed.</p>
+                    
+                    <div class="flex gap-2">
+                        <input type="password" id="admin-password-input" class="search-input flex-1 px-3 py-2.5 rounded-xl text-sm" placeholder="Enter Admin Password...">
+                        <button type="button" id="admin-unlock-btn" class="px-5 py-2.5 bg-themeAccent2 text-white rounded-xl font-bold shadow-sm transition-colors text-sm">
+                            Unlock
+                        </button>
+                    </div>
+                    <p id="admin-auth-error" class="text-xs text-red-500 mt-2 font-medium hidden">Galat Password! Please try again.</p>
+                    
+                    <button type="button" id="admin-login-cancel" class="mt-4 text-xs font-medium hover:underline" style="color: var(--text-muted);">Close Admin Panel</button>
+                </div>
+
+                <!-- Admin Add Donation Form (Hidden until unlocked) -->
+                <div id="admin-form-step" class="hidden">
+                    <div class="flex justify-between items-center mb-1">
+                        <h3 class="text-lg font-bold flex items-center gap-2 text-themeAccent2">
+                            Add Chanda(Admin)
+                        </h3>
+                        <span class="text-[10px] bg-themeAccent2/10 text-themeAccent2 px-2 py-1 rounded-full font-bold">Unlocked</span>
+                    </div>
+                    <p class="text-xs mb-5" style="color: var(--text-muted);">Search by name or number to record a payment.</p>
+                    
+                    <form id="admin-form" class="space-y-4">
+                        <div class="relative">
+                            <label class="block text-sm font-medium mb-1">Search Person</label>
+                            <input type="text" id="adminSearchInput" autocomplete="off" placeholder="Type name or mobile number..." class="search-input w-full px-3 py-2.5 rounded-xl text-sm transition-shadow">
+                            
+                            <!-- Autocomplete Dropdown -->
+                            <ul id="adminAutocompleteList" class="absolute z-10 w-full mt-1 autocomplete-dropdown rounded-xl shadow-lg max-h-48 overflow-y-auto hidden">
+                                <!-- Dynamic items injected here -->
+                            </ul>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 hidden" id="adminSelectedDetails">
+                            <div>
+                                <label class="block text-sm font-medium mb-1">Name</label>
+                                <input type="text" id="adminSelectedName" disabled class="w-full px-3 py-2.5 rounded-xl text-sm opacity-70 cursor-not-allowed" style="background-color: var(--bg-color); border: 1px solid var(--border-color);">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium mb-1">Mobile</label>
+                                <input type="text" id="adminSelectedMobile" disabled class="w-full px-3 py-2.5 rounded-xl text-sm opacity-70 cursor-not-allowed" style="background-color: var(--bg-color); border: 1px solid var(--border-color);">
+                            </div>
+                        </div>
+
+                        <div id="adminAmountContainer" class="hidden">
+                            <label class="block text-sm font-medium mb-1">Amount (₹)</label>
+                            <input type="number" id="adminAmount" required min="1" placeholder="Enter amount..." class="search-input w-full px-3 py-2.5 rounded-xl text-sm transition-shadow mb-4">
+                            
+                            <div class="flex gap-3">
+                                <button type="submit" id="adminSubmitBtn" class="flex-1 py-2.5 bg-themeCta hover:bg-themeCtaHover text-white rounded-xl font-bold shadow-sm transition-colors flex justify-center items-center gap-2">
+                                    Save Amount
+                                </button>
+                                <button type="button" id="adminCancelBtn" class="px-4 py-2.5 border rounded-xl font-medium hover:bg-black/5 dark:hover:bg-white/5 transition-colors" style="border-color: var(--border-color);">
+                                    Cancel
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div id="adminMessage" class="hidden text-sm font-medium text-center p-2 rounded-lg"></div>
+                    </form>
                 </div>
             </div>
 
@@ -280,17 +399,20 @@
         // 1. CONFIGURATION
         // ==========================================
         // REPLACE THIS URL WITH YOUR DEPLOYED GOOGLE APPS SCRIPT WEB APP URL
-        const API_URL = "https://script.google.com/macros/s/AKfycbweuWTJ8ZeQshAsiEEWUgDwyBn1k27SkctU5-IeJali5sclvLUcgU8Jt270yewMX5YrQw/exec"; 
-        
-        // Refresh interval (30 seconds)
+        const API_URL = "https://script.google.com/macros/s/AKfycbw5MyDXqGBODoiZb0P4BEkwdn6bfVWJHZNCmo-SB3voSN9lqZ4lxqGgz6NjUXLntTrN_A/exec"; 
         const REFRESH_RATE = 60000;
+        
+        // Security constant requested
+        const ADMIN_PASS = "Milad786";
 
         // ==========================================
         // 2. STATE MANAGEMENT
         // ==========================================
         let rawUnpaidData = [];
+        let rawAllData = []; 
         let isInitialLoad = true;
         let refreshTimer = null;
+        let isAdminUnlocked = false;
 
         // DOM Elements
         const ui = {
@@ -300,6 +422,9 @@
             retryBtn: document.getElementById('retry-btn'),
             syncStatus: document.getElementById('sync-status'),
             lastSyncText: document.getElementById('last-sync-text'),
+            
+            topDonorsBanner: document.getElementById('top-donors-banner'),
+            topDonorsList: document.getElementById('top-donors-list'),
             
             totalAmount: document.getElementById('total-amount'),
             paidCount: document.getElementById('paid-count'),
@@ -318,7 +443,34 @@
             tabUnpaid: document.getElementById('tab-unpaid'),
             contentPaid: document.getElementById('content-paid'),
             contentUnpaid: document.getElementById('content-unpaid'),
-            listContainer: document.getElementById('list-container')
+            listContainer: document.getElementById('list-container'),
+
+            // Actions Elements
+            btnQr: document.getElementById('btn-show-qr'),
+            btnAdmin: document.getElementById('btn-show-admin'),
+            secQr: document.getElementById('section-qr'),
+            secAdmin: document.getElementById('section-admin'),
+            closeQr: document.getElementById('close-qr'),
+            
+            // Admin Authentication
+            adminLoginStep: document.getElementById('admin-login-step'),
+            adminFormStep: document.getElementById('admin-form-step'),
+            adminPassInput: document.getElementById('admin-password-input'),
+            adminUnlockBtn: document.getElementById('admin-unlock-btn'),
+            adminAuthError: document.getElementById('admin-auth-error'),
+            adminLoginCancel: document.getElementById('admin-login-cancel'),
+
+            // Admin Form Elements
+            adminSearchInput: document.getElementById('adminSearchInput'),
+            adminAutocompleteList: document.getElementById('adminAutocompleteList'),
+            adminSelectedDetails: document.getElementById('adminSelectedDetails'),
+            adminSelectedName: document.getElementById('adminSelectedName'),
+            adminSelectedMobile: document.getElementById('adminSelectedMobile'),
+            adminAmountContainer: document.getElementById('adminAmountContainer'),
+            adminAmount: document.getElementById('adminAmount'),
+            adminSubmitBtn: document.getElementById('adminSubmitBtn'),
+            adminCancelBtn: document.getElementById('adminCancelBtn'),
+            adminMessage: document.getElementById('adminMessage')
         };
 
         // ==========================================
@@ -336,6 +488,19 @@
             return date.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
         };
 
+        const escapeHTML = (str) => {
+            if(!str) return "";
+            return str.toString().replace(/[&<>'"]/g, 
+                tag => ({
+                    '&': '&amp;',
+                    '<': '&lt;',
+                    '>': '&gt;',
+                    "'": '&#39;',
+                    '"': '&quot;'
+                }[tag])
+            );
+        };
+
         // ==========================================
         // 4. API FETCHING
         // ==========================================
@@ -345,13 +510,11 @@
                 ui.loading.classList.remove('hidden');
                 ui.content.classList.add('hidden');
             } else {
-                // Show syncing indicator
                 ui.syncStatus.innerHTML = `<svg class="w-3 h-3 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg> Syncing...`;
                 ui.syncStatus.classList.remove('hidden');
             }
 
             try {
-                // To avoid CORS caching issues occasionally seen on GitHub Pages with GAS, append a timestamp
                 const response = await fetch(`${API_URL}?t=${new Date().getTime()}`, {
                     method: 'GET',
                     mode: 'cors'
@@ -364,7 +527,6 @@
                 if (data.success) {
                     renderData(data);
                     
-                    // Update sync times
                     const now = new Date();
                     ui.lastSyncText.textContent = `Last synced: ${formatTime(now)}`;
                     ui.syncStatus.innerHTML = `<svg class="w-3 h-3 text-themeCta" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg> Updated`;
@@ -373,7 +535,6 @@
                         if(!isInitialLoad) ui.syncStatus.classList.add('hidden');
                     }, 3000);
 
-                    // Show content, hide loaders
                     if (isInitialLoad) {
                         ui.loading.classList.add('hidden');
                         ui.content.classList.remove('hidden');
@@ -384,32 +545,23 @@
                     throw new Error(data.error || "Unknown API error");
                 }
             } catch (error) {
-                console.warn("API Fetch Failed (Likely using placeholder URL). Falling back to Mock Data for preview.", error);
+                console.warn("API Fetch Failed. Displaying 0 state.", error);
                 
-                const mockData = {
+                // Absolute Zero State - No Dummy Data
+                const emptyData = {
                     success: true,
-                    totalAmount: 125500,
-                    paidCount: 3,
-                    unpaidCount: 4,
-                    lastPaidDate: "14 August 2026",
-                    paid: [
-                        {name: "Mohammad Ali", amount: 50000},
-                        {name: "Ahmed Raza", amount: 25500},
-                        {name: "Zain Ul Abideen", amount: 50000}
-                    ],
-                    unpaid: [
-                        {name: "Mohammad Tariq", mobile: "9876543210"},
-                        {name: "Usman Ghani", mobile: "9123456789"},
-                        {name: "Abdullah Sheikh", mobile: "8765432109"},
-                        {name: "Faizan Karim", mobile: "9988776655"}
-                    ]
+                    totalAmount: 0,
+                    paidCount: 0,
+                    unpaidCount: 0,
+                    lastPaidDate: "--",
+                    paid: [],
+                    unpaid: []
                 };
                 
-                renderData(mockData);
+                renderData(emptyData);
                 
-                const now = new Date();
-                ui.lastSyncText.textContent = `Demo Mode (Replace API_URL to go live)`;
-                ui.syncStatus.innerHTML = `<span class="text-yellow-500 flex items-center gap-1" title="Using offline mock data"><svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg> Demo Data</span>`;
+                ui.lastSyncText.textContent = `Awaiting connection (Update API_URL)`;
+                ui.syncStatus.innerHTML = `<span class="text-red-500 flex items-center gap-1" title="API not connected"><svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg> Disconnected</span>`;
                 ui.syncStatus.classList.remove('hidden');
 
                 if (isInitialLoad) {
@@ -425,11 +577,38 @@
         // 5. RENDERING DATA
         // ==========================================
         const renderData = (data) => {
-            // Update Dashboard Cards
             ui.totalAmount.textContent = formatINR(data.totalAmount);
             ui.paidCount.textContent = data.paidCount;
             ui.unpaidCount.textContent = data.unpaidCount;
-            ui.lastDate.textContent = data.lastPaidDate || "--";
+            ui.lastDate.textContent = "16 Aug Sham Tak";
+
+            // Render Top 3 Donations (Single Row Flex)
+            ui.topDonorsList.innerHTML = "";
+            if (data.paid && data.paid.length > 0) {
+                const sortedPaid = [...data.paid].sort((a, b) => b.amount - a.amount);
+                const top3 = sortedPaid.slice(0, 3);
+                
+                ui.topDonorsBanner.classList.remove('hidden');
+                
+                top3.forEach((person) => {
+                    const card = document.createElement('div');
+                    card.className = "glass-card flex-1 min-w-[120px] max-w-[160px] flex flex-col justify-center items-center rounded-xl py-2 px-3 shadow-sm transition-transform hover:-translate-y-0.5 border";
+                    card.style.borderColor = "var(--border-color)";
+                    
+                    card.innerHTML = `
+                        <span class="font-bold text-themeCta text-sm bg-white dark:bg-black dark:bg-opacity-20 px-2.5 py-0.5 rounded-full shadow-sm mb-1">${formatINR(person.amount)}</span>
+                        <span class="font-semibold text-xs sm:text-sm truncate w-full text-center" title="${escapeHTML(person.name)}">${escapeHTML(person.name)}</span>
+                    `;
+                    ui.topDonorsList.appendChild(card);
+                });
+            } else {
+                ui.topDonorsBanner.classList.add('hidden');
+            }
+
+            // Build allData array for the Admin search tool
+            rawAllData = [];
+            if(data.paid) data.paid.forEach(p => rawAllData.push({...p, isPaid: true}));
+            if(data.unpaid) data.unpaid.forEach(p => rawAllData.push({...p, isPaid: false}));
 
             // Render Paid List
             ui.paidList.innerHTML = "";
@@ -448,7 +627,6 @@
                 ui.paidEmpty.classList.remove('hidden');
             }
 
-            // Render Unpaid List (Save original data for search)
             rawUnpaidData = data.unpaid || [];
             renderUnpaidList(rawUnpaidData);
         };
@@ -457,7 +635,6 @@
             ui.unpaidList.innerHTML = "";
             
             if (rawUnpaidData.length === 0) {
-                // Absolute zero unpaid overall
                 ui.unpaidEmpty.classList.remove('hidden');
                 ui.searchEmpty.classList.add('hidden');
                 ui.searchInput.disabled = true;
@@ -468,7 +645,6 @@
             ui.searchInput.disabled = false;
 
             if (unpaidArray.length === 0) {
-                // Search yielded no results
                 ui.searchEmpty.classList.remove('hidden');
             } else {
                 ui.searchEmpty.classList.add('hidden');
@@ -485,20 +661,6 @@
                     ui.unpaidList.appendChild(li);
                 });
             }
-        };
-
-        // Helper to prevent XSS
-        const escapeHTML = (str) => {
-            if(!str) return "";
-            return str.toString().replace(/[&<>'"]/g, 
-                tag => ({
-                    '&': '&amp;',
-                    '<': '&lt;',
-                    '>': '&gt;',
-                    "'": '&#39;',
-                    '"': '&quot;'
-                }[tag])
-            );
         };
 
         // ==========================================
@@ -518,30 +680,21 @@
             }
         });
 
+        // Tabs Toggle
         const switchTab = (tabName) => {
             if (tabName === 'paid') {
-                // Style paid tab as active
                 ui.tabPaid.className = "flex-1 py-2.5 sm:py-3 px-4 rounded-xl font-bold transition-all duration-300 bg-themeCta text-white shadow-sm flex justify-center items-center gap-2 text-sm sm:text-base";
-                // Style unpaid tab as inactive
                 ui.tabUnpaid.className = "flex-1 py-2.5 sm:py-3 px-4 rounded-xl font-bold transition-all duration-300 text-themeAccent2 hover:bg-black/5 dark:hover:bg-white/5 flex justify-center items-center gap-2 text-sm sm:text-base opacity-80 hover:opacity-100";
                 
-                // Toggle visibility
                 ui.contentPaid.classList.remove('hidden');
                 ui.contentUnpaid.classList.add('hidden');
-                
-                // Switch container background to soft green
                 ui.listContainer.style.backgroundColor = 'var(--soft-green)';
             } else {
-                // Style unpaid tab as active
                 ui.tabUnpaid.className = "flex-1 py-2.5 sm:py-3 px-4 rounded-xl font-bold transition-all duration-300 bg-themeAccent2 text-white shadow-sm flex justify-center items-center gap-2 text-sm sm:text-base";
-                // Style paid tab as inactive
                 ui.tabPaid.className = "flex-1 py-2.5 sm:py-3 px-4 rounded-xl font-bold transition-all duration-300 text-themeCta hover:bg-black/5 dark:hover:bg-white/5 flex justify-center items-center gap-2 text-sm sm:text-base opacity-80 hover:opacity-100";
                 
-                // Toggle visibility
                 ui.contentUnpaid.classList.remove('hidden');
                 ui.contentPaid.classList.add('hidden');
-                
-                // Switch container background to soft red
                 ui.listContainer.style.backgroundColor = 'var(--soft-red)';
             }
         };
@@ -549,8 +702,195 @@
         ui.tabPaid.addEventListener('click', () => switchTab('paid'));
         ui.tabUnpaid.addEventListener('click', () => switchTab('unpaid'));
 
+        // Actions Toggle
+        const toggleActionSection = (showSection) => {
+            ui.secQr.classList.add('hidden');
+            ui.secAdmin.classList.add('hidden');
+            if(showSection === 'qr') ui.secQr.classList.remove('hidden');
+            if(showSection === 'admin') {
+                ui.secAdmin.classList.remove('hidden');
+                
+                if (isAdminUnlocked) {
+                    ui.adminLoginStep.classList.add('hidden');
+                    ui.adminFormStep.classList.remove('hidden');
+                    resetAdminForm();
+                } else {
+                    ui.adminLoginStep.classList.remove('hidden');
+                    ui.adminFormStep.classList.add('hidden');
+                    ui.adminPassInput.value = "";
+                    ui.adminAuthError.classList.add('hidden');
+                    setTimeout(() => ui.adminPassInput.focus(), 50);
+                }
+            }
+        };
+
+        ui.btnQr.addEventListener('click', () => toggleActionSection('qr'));
+        ui.btnAdmin.addEventListener('click', () => toggleActionSection('admin'));
+        ui.closeQr.addEventListener('click', () => ui.secQr.classList.add('hidden'));
+        
+        // Admin Auth Login 
+        ui.adminUnlockBtn.addEventListener('click', () => {
+            if (ui.adminPassInput.value === ADMIN_PASS) {
+                isAdminUnlocked = true;
+                ui.adminAuthError.classList.add('hidden');
+                ui.adminLoginStep.classList.add('hidden');
+                ui.adminFormStep.classList.remove('hidden');
+                resetAdminForm();
+            } else {
+                ui.adminAuthError.classList.remove('hidden');
+            }
+        });
+
+        ui.adminPassInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                ui.adminUnlockBtn.click();
+            }
+        });
+
+        ui.adminLoginCancel.addEventListener('click', () => {
+            ui.secAdmin.classList.add('hidden');
+        });
+
+        ui.adminCancelBtn.addEventListener('click', () => {
+            ui.secAdmin.classList.add('hidden');
+        });
+
         // ==========================================
-        // 7. THEME TOGGLE LOGIC
+        // 7. ADMIN FORM LOGIC
+        // ==========================================
+        const resetAdminForm = () => {
+            ui.adminSearchInput.value = "";
+            ui.adminSearchInput.disabled = false;
+            ui.adminAutocompleteList.classList.add('hidden');
+            ui.adminSelectedDetails.classList.add('hidden');
+            ui.adminAmountContainer.classList.add('hidden');
+            ui.adminAmount.value = "";
+            ui.adminMessage.classList.add('hidden');
+            ui.adminSelectedName.value = "";
+            ui.adminSelectedMobile.value = "";
+        };
+
+        const showMessage = (msg, isError = false) => {
+            ui.adminMessage.textContent = msg;
+            ui.adminMessage.className = `text-sm font-medium text-center p-2 rounded-lg mt-2 ${isError ? 'bg-red-100 text-red-700' : 'bg-green-100 text-green-700'}`;
+            ui.adminMessage.classList.remove('hidden');
+        };
+
+        ui.adminSearchInput.addEventListener('input', (e) => {
+            const query = e.target.value.toLowerCase().trim();
+            ui.adminAutocompleteList.innerHTML = "";
+            
+            if (query.length < 2) {
+                ui.adminAutocompleteList.classList.add('hidden');
+                return;
+            }
+
+            const matches = rawAllData.filter(p => 
+                (p.name && p.name.toLowerCase().includes(query)) || 
+                (p.mobile && p.mobile.toString().includes(query))
+            ).slice(0, 10); 
+
+            if (matches.length > 0) {
+                matches.forEach(match => {
+                    const li = document.createElement('li');
+                    li.className = "autocomplete-item px-4 py-3 text-sm";
+                    
+                    const statusBadge = match.isPaid 
+                        ? `<span class="text-[10px] bg-themeCta text-white px-1.5 py-0.5 rounded">Paid: ${formatINR(match.amount)}</span>` 
+                        : `<span class="text-[10px] bg-themeAccent2 text-white px-1.5 py-0.5 rounded">Baki</span>`;
+                    
+                    li.innerHTML = `
+                        <div class="flex justify-between items-center">
+                            <div class="flex flex-col">
+                                <span class="font-bold">${escapeHTML(match.name)}</span>
+                                <span class="text-xs opacity-70">${escapeHTML(match.mobile) || 'No mobile'}</span>
+                            </div>
+                            ${statusBadge}
+                        </div>
+                    `;
+                    
+                    li.addEventListener('click', () => {
+                        ui.adminSearchInput.value = match.name;
+                        ui.adminSearchInput.disabled = true;
+                        ui.adminAutocompleteList.classList.add('hidden');
+                        
+                        ui.adminSelectedName.value = match.name;
+                        ui.adminSelectedMobile.value = match.mobile || "";
+                        
+                        ui.adminSelectedDetails.classList.remove('hidden');
+                        ui.adminAmountContainer.classList.remove('hidden');
+                        ui.adminAmount.focus();
+                    });
+                    
+                    ui.adminAutocompleteList.appendChild(li);
+                });
+                ui.adminAutocompleteList.classList.remove('hidden');
+            } else {
+                ui.adminAutocompleteList.classList.add('hidden');
+            }
+        });
+
+        // Hide autocomplete when clicking outside
+        document.addEventListener('click', (e) => {
+            if (!ui.adminSearchInput.contains(e.target) && !ui.adminAutocompleteList.contains(e.target)) {
+                ui.adminAutocompleteList.classList.add('hidden');
+            }
+        });
+
+        // Handle Admin Submission
+        document.getElementById('admin-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const name = ui.adminSelectedName.value.trim();
+            const mobile = ui.adminSelectedMobile.value.trim();
+            const amount = parseFloat(ui.adminAmount.value);
+
+            if (!name || isNaN(amount) || amount <= 0) {
+                showMessage("Please enter a valid amount.", true);
+                return;
+            }
+
+            ui.adminSubmitBtn.disabled = true;
+            ui.adminSubmitBtn.innerHTML = `<svg class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg> Saving...`;
+
+            try {
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain' },
+                    body: JSON.stringify({
+                        action: 'updateAmount',
+                        name: name,
+                        mobile: mobile,
+                        amount: amount
+                    })
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showMessage(`Successfully updated ${name}!`);
+                    
+                    setTimeout(() => {
+                        resetAdminForm();
+                        ui.secAdmin.classList.add('hidden');
+                        // Force refresh data to show the update immediately
+                        fetchData();
+                    }, 2000);
+                } else {
+                    throw new Error(result.error || "Failed to update Google Sheet");
+                }
+            } catch (err) {
+                console.error(err);
+                showMessage(err.message, true);
+            } finally {
+                ui.adminSubmitBtn.disabled = false;
+                ui.adminSubmitBtn.innerHTML = "Save Amount";
+            }
+        });
+
+        // ==========================================
+        // 8. THEME TOGGLE LOGIC
         // ==========================================
         const themeToggleBtn = document.getElementById('theme-toggle');
         const darkIcon = document.getElementById('theme-toggle-dark-icon');
@@ -570,7 +910,6 @@
             }
         };
 
-        // Check initial theme preference
         if (localStorage.getItem('color-theme') === 'dark' || (!('color-theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
             setTheme(true);
         } else {
@@ -583,7 +922,7 @@
         });
 
         // ==========================================
-        // 8. INITIALIZATION
+        // 9. INITIALIZATION
         // ==========================================
         fetchData();
         refreshTimer = setInterval(fetchData, REFRESH_RATE);
